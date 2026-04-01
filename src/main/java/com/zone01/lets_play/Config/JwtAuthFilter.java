@@ -1,9 +1,13 @@
 package com.zone01.lets_play.Config;
 
-// import org.springframework.security.core.context.SecurityContextHolder;
-// import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.zone01.lets_play.User.UserService;
+import com.zone01.lets_play.User.User;
+
 import io.micrometer.common.lang.NonNull;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +21,7 @@ import jakarta.servlet.ServletException;
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
-    // private final UserRepository userRepository;
+    private final UserService userService;
 
     @Override
     protected void doFilterInternal(
@@ -33,20 +37,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         final String jwt = authHeader.substring(7);
         try {
             final String userName = jwtService.extractUsername(jwt);
-            // User user = userRepository.findByUserName(userName).orElse(null);
+            User user = userService.findUserByUsername(userName);
 
-            // if (user == null || user.getBannedUntil() != null && user.getBannedUntil().isAfter(java.time.LocalDateTime.now())) {
-            //     filterChain.doFilter(request, response);
-            //     return;
-            // }
+            if (user == null) {
+                filterChain.doFilter(request, response);
+                return;
+            }
 
-            // if (SecurityContextHolder.getContext().getAuthentication() == null) {
-            //     if (jwtService.isTokenValid(jwt, user)) {
-            //         var authToken = new UsernamePasswordAuthenticationToken(
-            //                 user, null, user.getAuthorities());
-            //         SecurityContextHolder.getContext().setAuthentication(authToken);
-            //     }
-            // }
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                if (jwtService.isTokenValid(jwt, user)) {
+                    var authToken = new UsernamePasswordAuthenticationToken(
+                            user, null, user.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
+            }
         } catch (Exception e) {
             System.out.println("jwt in not valid : " + e.getMessage());
         }
