@@ -10,12 +10,25 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
+    // update
+    public Product updateProduct(Long id) {
+        Product product = productRepository.findById(id).orElse(null);
+        if (product != null) {
+            return productRepository.save(product);
+        }
+        return null;
+    }
+
     public Product saveProduct(Product product) {
         return productRepository.save(product);
     }
 
     public Product getProductByName(String name) {
         return productRepository.findByName(name);
+    }
+
+    public Product getUpdatedProduct(String id) {
+        return productRepository.findById(id).orElse(null);
     }
 
     public Product getProductByOwnerId(String ownerId) {

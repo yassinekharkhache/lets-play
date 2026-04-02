@@ -1,9 +1,9 @@
 package com.zone01.lets_play.User;
 
-import java.util.Optional;
+import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
 
 @Service
 public class UserService {
@@ -14,8 +14,16 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<User> getUserById(String id) {
-        return userRepository.findById(id);
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public User getUserByEmail(String Email){
+        return userRepository.findByEmail(Email);
+    } 
+
+    public User getUserById(String id) {
+        return userRepository.findById(id).orElse(null);
     }
 
     public User AddUser(User user) {
