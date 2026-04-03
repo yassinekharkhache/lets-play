@@ -1,6 +1,11 @@
 package com.zone01.lets_play.Product;
 
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.stereotype.Service;
+
+import com.zone01.lets_play.Product.Dtos.ProductDto;
 
 @Service
 public class ProductService {
@@ -11,32 +16,34 @@ public class ProductService {
     }
 
     // update
-    public Product updateProduct(Long id) {
+    public Product updateProduct(String id, Product updatedProduct) {
         Product product = productRepository.findById(id).orElse(null);
-        if (product != null) {
-            return productRepository.save(product);
-        }
-        return null;
+        product.setName(updatedProduct.getName());
+        product.setDescription(updatedProduct.getDescription());
+        product.setPrice(updatedProduct.getPrice());
+        return productRepository.save(product);
     }
 
-    public Product saveProduct(Product product) {
-        return productRepository.save(product);
+    public Product saveProduct(ProductDto product, String ownerId) {
+        Product productEntity = new Product();
+        productEntity.setName(product.name());
+        productEntity.setDescription(product.description());
+        productEntity.setPrice(product.price());
+        productEntity.setOwnerId(ownerId);
+        productEntity.setId(UUID.randomUUID().toString());
+        return productRepository.save(productEntity);
     }
 
     public Product getProductByName(String name) {
         return productRepository.findByName(name);
     }
 
-    public Product getUpdatedProduct(String id) {
-        return productRepository.findById(id).orElse(null);
-    }
-
-    public Product getProductByOwnerId(String ownerId) {
-        return productRepository.findByOwnerId(ownerId);
-    }
-
     public void deleteProduct(String id) {
         productRepository.deleteById(id);
     }
-    
+
+    public List<Product> getAllProducts() {
+        return productRepository.findAll();
+    }
+
 }

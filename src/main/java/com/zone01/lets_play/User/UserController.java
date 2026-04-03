@@ -3,9 +3,13 @@ package com.zone01.lets_play.User;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -66,4 +70,16 @@ public class UserController {
         return ResponseEntity.ok(Map.of("token", token));
     }
 
+    @PatchMapping("/users")
+    public ResponseEntity<?> updateUserField(
+            @RequestBody Map<String, Object> updates,
+            @AuthenticationPrincipal User user
+        ) {
+        try {
+            User updatedUser = userService.updateUserField(user.getId(),updates);
+            return ResponseEntity.ok(updatedUser);
+        } catch (Exception e) {
+            return ResponseEntity.status(503).body("Service unavailable");
+        }
+    }
 }
